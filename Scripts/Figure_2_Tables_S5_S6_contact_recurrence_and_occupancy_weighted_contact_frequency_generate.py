@@ -1245,7 +1245,7 @@ def plot_combined_figure(labels_A, counts_A, colors_A, total_A, labels_B, assign
     axB=fig.add_axes([left/W_total,bottom/H_total,W_B/W_total,H/H_total])
     axA.bar(x_A,counts_A,width=bar_width,color=colors_A,edgecolor='none',linewidth=0)
     axA.set_xlim(0,W_A); axA.set_xticks(x_A); axA.set_xticklabels(labels_A,rotation=45,ha='right',va='top',rotation_mode='anchor',fontsize=FONT_SIZE*0.85,fontfamily=FONT_FAMILY)
-    axA.set_ylabel('Number of structures with ≥1 contact',fontsize=FONT_SIZE); axA.set_xlabel('FcµR-D1–IgM Fc residue pair',fontsize=FONT_SIZE)
+    axA.set_ylabel('Number of structures with ≥1 contact',fontsize=FONT_SIZE); axA.set_xlabel('FcµR-D1–Fcµ residue pair',fontsize=FONT_SIZE)
     axA.set_ylim(0,8); axA.set_yticks(range(8))
     for positions,frequencies,color,label in [(x_B-pair_offset,assigned_freqs,PANEL_B_ASSIGNED_COLOR,'Site-assigned Cµ4 chain'),(x_B+pair_offset,all_chain_freqs,PANEL_B_ALL_CHAINS_COLOR,'All Cµ4 chains considered')]:
         axB.bar(positions,frequencies,width=bar_width,color=color,label=label,edgecolor='none',linewidth=0)
@@ -1824,10 +1824,10 @@ from openpyxl.styles import Font, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
 import textwrap
 TITLES = {
- 'S5':'Binding-site assignments, marginal occupancies and geometric relationships in the 8BPE composite structure.',
+ 'S5':'Binding-site assignments, marginal occupancies and geometric relationships in the FcµR–Fcµ–J complex (8BPE; modeled FcµR-D1:Fcµ–J stoichiometry, 8:1).',
  'S6':'Sensitivity of FcµR-D1–Cµ4 contact patterns to atom and ligand-chain selection in 8BPE.',
  'S7':'Contact characteristics and disulfide geometry of FcµR-D1 cysteine residues across seven FcµR–IgM structures.',
- 'S8':'Local structural variation at IgM Cµ4 residues 465–468 in different interchain contact contexts.',
+ 'S8':'Local structural variation at Cµ4 residues 465–468 in different interchain contact contexts.',
  'S9':'Sequence- and structure-based candidate residue correspondences among FcµR-D1, FcαµR and pIgR Ig-like domains.'}
 
 FORMAL_TABLE_TITLES = {f'Table {k}': f'Table {k}. {v}' for k,v in TITLES.items()}
@@ -1896,7 +1896,7 @@ def counts(v, max_n):
 
 def s5(F,path):
     with pd.ExcelFile(path) as b: d=F.read_publication_sheet(b,'Site_Chain_Assign')
-    a=pd.DataFrame({'Binding-site ID':d['8BPE binding site'], 'FcµR chain':d['FcµR chain (PDB author ID)'], 'Assigned IgM chain':d['Site-assigned IgM Cµ4 chain'], 'Marginal occupancy':d['Site marginal occupancy'], 'Minimum distance to assigned Cµ4 residues 465–468 (Å)':d['Minimum distance to assigned-chain residues 465–468 (Å)']})
+    a=pd.DataFrame({'Binding-site ID':d['8BPE binding site'], 'FcµR chain':d['FcµR chain (PDB author ID)'], 'Assigned Fcµ chain':d['Site-assigned IgM Cµ4 chain'], 'Marginal occupancy':d['Site marginal occupancy'], 'Minimum distance to assigned Cµ4 residues 465–468 (Å)':d['Minimum distance to assigned-chain residues 465–468 (Å)']})
     require(a['Binding-site ID'].is_unique and set(a['Binding-site ID'])==set(SITES),'Invalid sites')
     a=a.set_index('Binding-site ID').loc[SITES].reset_index()
     require(a['FcµR chain'].is_unique and a['Marginal occupancy'].between(0,1).all() and np.isclose(a['Marginal occupancy'].sum(),3.705,atol=1e-12,rtol=0),'Invalid occupancy or mapping')
@@ -1939,7 +1939,7 @@ def s7(F,path):
             for mode,label in [('All-heavy-atom contacts','all heavy'),('FcµR side-chain-restricted contacts','receptor side chain')]:
                 g=d.loc[(p,region,mode)]; n,N,c=[int(g[k]) for k in ('Chains with detected contacts','Chains with calculable distances','Chains with complete expected receptor atom set and calculable distance')]
                 require(0<=n<=N<=22 and 0<=c<=N,'Invalid cysteine counts')
-                r[f'{region}: {label} (chains)']=f'{n}/{N} ({c})'
+                r[f'{"Fcµ" if region == "IgM Fc" else region}: {label} (chains)']=f'{n}/{N} ({c})'
                 if region=='Cµ4':
                     pn,en=[int(g[k]) for k in ('PDB structures with detected contacts','PDB structures with calculable distances')]
                     require(0<=pn<=en<=7,'Invalid structure counts'); r[f'Cµ4: {label} (PDBs)']=f'{pn}/{en}'
@@ -1979,8 +1979,8 @@ def s8(path):
     other=col(d,'Other IgM heavy-chain contact status').astype(str).replace({'1':'Detected','0':'Not detected'})
     require(other.isin(['Detected','Not detected','Source residue coordinates absent','Other IgM chain coordinates absent']).all(),'Unrecognized other-chain context')
     q=pd.DataFrame({'PDB ID':d['PDB ID'],
-                    'IgM residue':col(d,'IgM amino acid (three-letter code)').astype(str).str.capitalize()+col(d,'IgM PDB author residue number').astype(int).astype(str),
-                    'IgM–J-chain contact':j.map(jmap),'Other IgM-chain contact':other.map({'Detected':'1','Not detected':'0','Source residue coordinates absent':'—','Other IgM chain coordinates absent':'—'}),
+                    'Fcµ residue':col(d,'IgM amino acid (three-letter code)').astype(str).str.capitalize()+col(d,'IgM PDB author residue number').astype(int).astype(str),
+                    'Fcµ–J-chain contact':j.map(jmap),'Other Fcµ-chain contact':other.map({'Detected':'1','Not detected':'0','Source residue coordinates absent':'—','Other IgM chain coordinates absent':'—'}),
                     'FcµR contacts (n/N)':[f'{int(n)}/{int(N)}' for n,N in zip(positive,evaluable)]})
     coverage_equal=bool((total.eq(resolved)&resolved.eq(evaluable)).all())
     if not coverage_equal:
@@ -2013,10 +2013,10 @@ def s8(path):
     require(bool(sep and pdb.strip() and chain.strip()),'Invalid reference identifier')
     note=(f'Cµ4 superposition uses shared resolved Cα positions (reference: PDB {pdb.strip()}, chain {chain.strip()}). '
           'Geometry: median [min–max]; for one observation, median = min = max. '
-          'Contacts use resolved heavy atoms (≤4.5 Å); IgM–J-chain contacts are chain-level, other IgM-chain contacts are residue-level. '
+          'Contacts use resolved heavy atoms (≤4.5 Å); Fcµ–J-chain contacts are chain-level, other Fcµ-chain contacts are residue-level. '
           'Contact indicators: 1 = detected; 0 = not detected (no contact within the cutoff among resolved atoms); — = coordinates unavailable. '
           'Other-chain distances are untruncated and exclude self, FcµR, J chain and nonprotein atoms. '
-          '|Δχ1| is the absolute circular difference from the reference. n/N = FcµR-contact-positive/evaluable IgM chains. ')
+          '|Δχ1| is the absolute circular difference from the reference. n/N = FcµR-contact-positive/evaluable Fcµ chains. ')
     if coverage_equal and metric_counts_equal:
         note+='N also equals modeled and residue-resolved chains and the evaluable counts for backbone RMSD, χ1 and other-chain distance. '
     elif coverage_equal:
@@ -2027,8 +2027,8 @@ def s8(path):
         note+='Geometry uses N observations. '
     elif not metric_counts_equal:
         note+='Geometry uses N observations unless a metric-specific n is shown. '
-    if has_j_distance: note+='J-chain distances are minimum heavy-atom distances between the entire IgM heavy chain and the J chain, without a cutoff. '
-    note+='NA = unavailable. Chains and chain pairs are not independent biological replicates.'
+    if has_j_distance: note+='J-chain distances are minimum heavy-atom distances between the entire Fcµ chain and the J chain, without a cutoff. '
+    note+='Assembly types: isolated Cµ4 dimer (7YTE), Fcµ–J (7YTC, 7YTD, 8BPE, 8BPF), and Fcµ–J–SC (7YSG). Modeled FcµR-D1:Fcµ–J stoichiometries: 1:1 (7YTC), 4:1 (7YTD), and 8:1 (8BPE). NA = unavailable. Chains and chain pairs are not independent biological replicates.'
     return [('(A) Global Cµ4 structural variation',pd.DataFrame(rows)),('(B) Local geometry at Cµ4 residues 465–468',q)],note
 
 def s9(path):
@@ -2110,7 +2110,7 @@ def write_table(path,number,sections,note):
     for label,d in sections:
         d=d.copy()
         for name in d.columns:
-            if name in ('FcµR residue','IgM residue','Cysteine','Disulfide pair','Sequence candidate AA'):
+            if name in ('FcµR residue','IgM residue','Fcµ residue','Cysteine','Disulfide pair','Sequence candidate AA'):
                 d[name]=d[name].map(residue_display)
         require(d.columns.is_unique and not d.empty,f'Empty or invalid section {label}')
         if label:

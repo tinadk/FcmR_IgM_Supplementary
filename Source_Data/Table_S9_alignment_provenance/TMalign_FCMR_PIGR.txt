@@ -1,0 +1,23 @@
+
+ *********************************************************************
+ * TM-align (Version 20220412): protein structure alignment          *
+ * References: Y Zhang, J Skolnick. Nucl Acids Res 33, 2302-9 (2005) *
+ * Please email comments and suggestions to zhanglab@zhanggroup.org   *
+ *********************************************************************
+
+Name of Chain_1: /Users/tina/PycharmProjects/PythonProject/MD_FcuR_IgM_local/output/Table_S7_to_S9_output/Table_S9_alignment_provenance/FCMR_CA_domain.pdb (to be superimposed onto Chain_2)
+Name of Chain_2: /Users/tina/PycharmProjects/PythonProject/MD_FcuR_IgM_local/output/Table_S7_to_S9_output/Table_S9_alignment_provenance/PIGR_CA_domain.pdb
+Length of Chain_1: 106 residues
+Length of Chain_2: 102 residues
+
+Aligned length= 94, RMSD=   1.79, Seq_ID=n_identical/n_aligned= 0.351
+TM-score= 0.76701 (if normalized by length of Chain_1, i.e., LN=106, d0=3.78)
+TM-score= 0.79320 (if normalized by length of Chain_2, i.e., LN=102, d0=3.69)
+(You should use TM-score normalized by length of the reference structure)
+
+(":" denotes residue pairs of d <  5.0 Angstrom, "." denotes other aligned residues)
+IL--P-EVKVEGELG-GSVTIKCPLP-E-MH--VRIYLCREMAGSGTCGTVVSTTNFIKAEYKGRVTLKQYPRKNLFLVEVTQLTESDSGVYACGAGMNTDRGKTQKVTLNVHS
+::  . .::::: :: :::::::::: : ::  ::::::::::: :::::::::::::::::::::::::::::::::::::::::::::::::::: :::::::         
+KSPIFGPEEVNS-VEGNSVSITCYYPPTSVNRHTRKYWCRQGAR-GGCITLISSEGYVSSKYAGRANLTNFPENGTFVVNIAQLSQDDSGRYKCGLG-INSRGLS---------
+
+Total CPU time is  0.01 seconds

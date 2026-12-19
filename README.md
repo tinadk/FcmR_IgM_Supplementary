@@ -39,11 +39,14 @@ supplementary figures and tables in the associated manuscript.
 │       └── FoldX_alanine_scanning_8BPG.fxout
 ├── Source_Data/                       # Source data (xlsx, FASTA) underlying every figure
 │   ├── Table_S9_alignment_provenance/
+│   │   ├── FCAMR_AlphaFold_metadata.json
+│   │   ├── FCAMR_CA_domain.pdb
 │   │   ├── FCMR_CA_domain.pdb
 │   │   ├── PIGR_CA_domain.pdb
-│   │   ├── Receptor_domains.fasta
 │   │   ├── Receptor_domains_GINSI.fasta
 │   │   ├── Receptor_domains_LINSI.fasta
+│   │   ├── Receptor_domains.fasta
+│   │   ├── TMalign_FCMR_FCAMR.txt
 │   │   └── TMalign_FCMR_PIGR.txt
 │   ├── Figure_1A_RMSD_matrix_data.xlsx
 │   ├── Figure_2_occupancy_weighted_barplot_data.xlsx
